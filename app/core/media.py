@@ -85,7 +85,7 @@ def _youtube_runtime_args() -> list[str]:
     args = ["--js-runtimes", "node"]
     provider_url = os.getenv("DODAJMUZYKE_POT_PROVIDER_URL", "").strip().rstrip("/")
     if provider_url:
-        args.extend(["--extractor-args", "youtube:player_client=mweb"])
+        args.extend(["--extractor-args", "youtube:player_client=default,mweb"])
         args.extend(["--extractor-args", f"youtubepot-bgutilhttp:base_url={provider_url}"])
     return args
 

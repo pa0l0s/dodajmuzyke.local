@@ -1,0 +1,17 @@
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: daily
+      time: "05:00"
+      timezone: Europe/Warsaw
+    # Krótka zwłoka chroni przed wycofanymi lub przejętymi wydaniami,
+    # bo te PR-y scalają się bez udziału człowieka.
+    cooldown:
+      default-days: 2
+    # Tylko yt-dlp. Pluginu bgutil-ytdlp-pot-provider celowo tu nie ma: jego wersja
+    # musi zgadzać się z tagiem obrazu bgutil-provider w docker-compose.yml.
+    allow:
+      # Gwiazdka, bo Dependabot może podać nazwę z dodatkiem: yt-dlp[default].
+      - dependency-name: "yt-dlp*"

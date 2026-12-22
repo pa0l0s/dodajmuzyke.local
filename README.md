@@ -306,6 +306,8 @@ ghcr.io/pa0l0s/dodajmuzyke.local:latest
 
 Workflow `.github/workflows/docker-publish.yml` buduje obrazy `linux/amd64` i `linux/arm64` po każdym pushu do `main` oraz publikuje tagi `latest`, `sha-*` i tagi wydań `v*`.
 
+Nowe wersje `yt-dlp` wprowadza automatycznie Dependabot. Opis automatyzacji i deployu: [AGENTS.md](AGENTS.md).
+
 Dockerfile instaluje:
 
 - `ffmpeg`,

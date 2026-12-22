@@ -1,0 +1,43 @@
+name: Pull request
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  # Scala wyłącznie PR-y Dependabota aktualizujące samo yt-dlp, po przejściu testów.
+  automerge-yt-dlp:
+    needs: tests
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - name: Read Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+      - name: Merge and publish
+        if: >-
+          steps.metadata.outputs.dependency-names == 'yt-dlp' ||
+          steps.metadata.outputs.dependency-names == 'yt-dlp[default]'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh pr merge "$PR" --squash --match-head-commit "$HEAD_SHA"
+          # Merge wykonany przez GITHUB_TOKEN nie wywołuje workflow "on: push",
+          # dlatego publikację obrazu trzeba uruchomić jawnie.
+          gh workflow run docker-publish.yml --ref main

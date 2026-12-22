@@ -1,3 +1,4 @@
+import re
 from pathlib import Path
 
 from app.core.matching import infer_metadata_suggestion, youtube_video_key
@@ -170,7 +171,8 @@ def test_container_has_supported_node_and_matching_ejs_package():
     dockerfile = (root / 'Dockerfile').read_text()
     requirements = (root / 'requirements.txt').read_text()
     assert 'FROM node:22' in dockerfile
-    assert 'yt-dlp[default]==2026.12.12' in requirements
+    # Wersję podbija Dependabot; dodatek [default] instaluje pasujące yt-dlp-ejs.
+    assert re.search(r'^yt-dlp\[default\]==\d+(\.\d+)+$', requirements, re.M)
     assert 'bgutil-ytdlp-pot-provider' in requirements
 
 

@@ -65,3 +65,28 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  deploy:
+    needs: build-and-push
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: {}
+    concurrency: production
+    steps:
+      # Webhook Portainera pobiera obraz latest i odtwarza stack dodajmuzyke.
+      # URL jest sekretem: kto go zna, może wywołać ponowny deploy.
+      - name: Redeploy Portainer stack
+        env:
+          WEBHOOK_URL: ${{ secrets.PORTAINER_WEBHOOK_URL }}
+        run: |
+          if [ -z "$WEBHOOK_URL" ]; then
+            echo "::warning::Brak sekretu PORTAINER_WEBHOOK_URL, deploy pominięty."
+            exit 0
+          fi
+          curl -fsS --max-time 60 -X POST "$WEBHOOK_URL"
+          # Portainer odpowiada od razu, a obraz pobiera i wdraża w tle.
+          sleep 90
+      - name: Check application health
+        run: |
+          curl -fsS --retry 12 --retry-delay 5 --retry-all-errors --max-time 10 \
+            https://dodajmuzyke.swoojeff.online/healthz

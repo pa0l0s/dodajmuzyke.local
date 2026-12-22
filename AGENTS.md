@@ -16,7 +16,7 @@ argumentów z `youtube_download_args()` w `app/core/media.py`. Do konwersji MP3 
 ## Automatyzacja
 
 ```text
-Dependabot (codziennie) -> PR z nowym yt-dlp -> testy -> automerge -> obraz na GHCR -> deploy (ręczny)
+Dependabot (codziennie) -> PR z nowym yt-dlp -> testy -> automerge -> obraz na GHCR -> webhook Portainera
 ```
 
 | Plik | Rola |
@@ -24,9 +24,9 @@ Dependabot (codziennie) -> PR z nowym yt-dlp -> testy -> automerge -> obraz na G
 | `.github/dependabot.yml` | Codziennie szuka nowego `yt-dlp`; pomija wydania młodsze niż 2 dni. |
 | `.github/workflows/tests.yml` | Testy, wywoływane przez oba pozostałe workflow. |
 | `.github/workflows/pull-request.yml` | Testuje każdy PR. Scala tylko PR-y Dependabota z samym `yt-dlp`. |
-| `.github/workflows/docker-publish.yml` | Po pushu do `main` testuje, buduje i publikuje obraz `latest` oraz `sha-*`. |
+| `.github/workflows/docker-publish.yml` | Po pushu do `main` testuje, buduje, publikuje obraz `latest` i `sha-*`, a potem wdraża go. |
 
-- Każdy push do `main` publikuje publiczny obraz `latest`.
+- Każdy push do `main` publikuje publiczny obraz `latest` i wdraża go na produkcję.
 - Merge wykonany przez `GITHUB_TOKEN` nie uruchamia workflow `on: push`. Dlatego `pull-request.yml`
   jawnie wywołuje `docker-publish.yml` przez `gh workflow run`. Nie usuwaj tego kroku.
 - Nie wpisuj w testach konkretnej wersji `yt-dlp`, bo zablokuje to każdy PR Dependabota.
@@ -35,8 +35,20 @@ Dependabot (codziennie) -> PR z nowym yt-dlp -> testy -> automerge -> obraz na G
 
 ## Deploy
 
-Produkcja działa jako stack w Portainerze. Po opublikowaniu obrazu trzeba zaktualizować stack
-z ponownym pobraniem obrazu (re-pull image). Sprawdzenie wersji w kontenerze: `yt-dlp --version`.
+Produkcja działa jako stack `dodajmuzyke` w Portainerze Business Edition, utworzony w edytorze WWW (nie z Gita).
+Zadanie `deploy` w `docker-publish.yml` wywołuje webhook stacka, a Portainer pobiera obraz `latest`
+i odtwarza kontener.
+
+- URL webhooka jest w sekrecie GitHub Actions `PORTAINER_WEBHOOK_URL`. Bez niego deploy jest pomijany
+  z ostrzeżeniem w logu. Nowy URL: Portainer -> Stacks -> dodajmuzyke -> Editor -> Webhooks.
+- `docker-compose.yml` z repozytorium to przykład i **nie jest** wdrażany automatycznie. Zmiany portów,
+  wolumenów, zmiennych lub obrazu `bgutil-provider` trzeba wprowadzić także w edytorze stacka.
+- Deploy odtwarza kontener i może przerwać trwające pobieranie.
+- Webhook odpowiada od razu (204), a wdrożenie trwa w tle, więc zielony job nie dowodzi, że działa nowa wersja.
+  `/healthz` potwierdza tylko, że aplikacja odpowiada. Wersję sprawdź w konsoli kontenera: `yt-dlp --version`,
+  a commit w etykiecie obrazu `org.opencontainers.image.revision`.
+- Deploy ręczny: Portainer -> stack -> Update the stack z opcją re-pull image.
+- Wycofanie: ustaw w stacku tag `sha-<commit>` zamiast `latest`, a po naprawie przywróć `latest`.
 
 ## Gdy pobieranie z YouTube przestaje działać
 

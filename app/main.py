@@ -1,3 +1,4 @@
+import os
 import shutil
 from pathlib import Path
 from uuid import uuid4
@@ -40,7 +41,7 @@ async def index():
 @app.get("/healthz")
 async def healthz():
     tools = check_required_tools()
-    return {"ok": all(tools.values()), "tools": tools, "music_dir": str(settings.music_dir), "work_dir": str(settings.work_dir)}
+    return {"ok": all(tools.values()), "revision": os.getenv("APP_REVISION", "unknown"), "tools": tools, "music_dir": str(settings.music_dir), "work_dir": str(settings.work_dir)}
 
 
 @app.get("/api/search")

@@ -44,9 +44,10 @@ i odtwarza kontener.
 - `docker-compose.yml` z repozytorium to przykład i **nie jest** wdrażany automatycznie. Zmiany portów,
   wolumenów, zmiennych lub obrazu `bgutil-provider` trzeba wprowadzić także w edytorze stacka.
 - Deploy odtwarza kontener i może przerwać trwające pobieranie.
-- Webhook odpowiada od razu (204), a wdrożenie trwa w tle, więc zielony job nie dowodzi, że działa nowa wersja.
-  `/healthz` potwierdza tylko, że aplikacja odpowiada. Wersję sprawdź w konsoli kontenera: `yt-dlp --version`,
-  a commit w etykiecie obrazu `org.opencontainers.image.revision`.
+- Webhook odpowiada od razu (204), a wdrożenie trwa w tle. Job `deploy` czeka, aż `/healthz` zwróci
+  w polu `revision` wdrażany commit, i kończy się błędem, jeśli to nie nastąpi w ok. 5 minut.
+- Usługa `dodajmuzyke` w stacku musi mieć `pull_policy: always`. Bez tego webhook zgłaszał sukces,
+  ale zostawiał stary obraz.
 - Deploy ręczny: Portainer -> stack -> Update the stack z opcją re-pull image.
 - Wycofanie: ustaw w stacku tag `sha-<commit>` zamiast `latest`, a po naprawie przywróć `latest`.
 

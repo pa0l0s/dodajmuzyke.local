@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     max_concurrent_jobs: int = 1
     musicbrainz_user_agent: str = "dodajmuzyke/1.0 (local homelab)"
     public_base_url: str = "http://dodajmuzyke.local"
+    navidrome_url: str = ""
 
     class Config:
         env_prefix = "DODAJMUZYKE_"

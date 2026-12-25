@@ -69,7 +69,8 @@
       </div>
       <template x-for="job in jobs" :key="job.id">
         <article class="bg-slate-900 rounded-2xl overflow-hidden border border-slate-800">
-          <button @click="toggle(job)" class="w-full text-left p-3 flex items-center gap-3">
+          <div class="flex items-center">
+          <button @click="toggle(job)" class="flex-1 min-w-0 text-left p-3 flex items-center gap-3">
             <div class="text-xl shrink-0" x-text="icon(job.status)"></div>
             <div class="flex-1 min-w-0">
               <div class="flex items-center gap-2 min-w-0">
@@ -81,6 +82,12 @@
             <span class="rounded-xl px-2 py-1 text-[10px] font-bold shrink-0" :class="badge(job.status)" x-text="job.status"></span>
             <span class="text-slate-500 shrink-0" x-text="expanded[job.id] ? '▴' : '▾'"></span>
           </button>
+          <template x-if="job.navidrome_url">
+            <a :href="job.navidrome_url" target="navidrome" title="Odtwórz w Navidrome" :aria-label="'Odtwórz w Navidrome: ' + displayTitle(job)" class="shrink-0 mr-3 w-11 h-11 rounded-full bg-emerald-600 flex items-center justify-center">
+              <svg viewBox="0 0 24 24" class="w-5 h-5 fill-white" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            </a>
+          </template>
+          </div>
 
           <div x-show="expanded[job.id]" x-transition class="px-3 pb-3 space-y-3 border-t border-slate-800">
             <p class="text-xs text-slate-500 break-all pt-3" x-text="job.result_path || job.source || job.id"></p>

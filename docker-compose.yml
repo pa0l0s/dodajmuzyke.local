@@ -18,6 +18,8 @@ services:
       DODAJMUZYKE_WORK_DIR: /downloads
       DODAJMUZYKE_DATABASE_PATH: /downloads/dodajmuzyke.sqlite3
       DODAJMUZYKE_PUBLIC_BASE_URL: http://dodajmuzyke.local
+      # Adres Navidrome widoczny z przeglądarki; włącza przycisk play w kolejce.
+      # DODAJMUZYKE_NAVIDROME_URL: http://IP_OMV:4533
       DODAJMUZYKE_POT_PROVIDER_URL: http://bgutil-provider:4416
       # Opcjonalnie: klucz AcoustID zwiększa trafność fingerprintingu.
       # DODAJMUZYKE_ACOUSTID_API_KEY: wpisz_tutaj_lub_w_stack_env

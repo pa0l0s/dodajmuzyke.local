@@ -265,6 +265,16 @@ title  = Veganka
 album  = Wszystkiego Najlepszego Marian
 ```
 
+## Przycisk play (Navidrome)
+
+Po ustawieniu `DODAJMUZYKE_NAVIDROME_URL` (adres Navidrome dostępny z przeglądarki, np. `http://IP_OMV:4533`)
+utwory w `Kolejce` mają przycisk play. Otwiera on Navidrome z listą zawężoną do tego jednego pliku;
+odtwarzanie uruchamia kliknięcie utworu.
+
+- Navidrome i `dodajmuzyke` muszą używać tego samego katalogu muzyki, bo utwór jest wybierany po ścieżce.
+- Nowy plik pojawi się dopiero po przeskanowaniu biblioteki przez Navidrome.
+- Jeśli Navidrome poprosi o logowanie, po zalogowaniu kliknij play jeszcze raz.
+
 ## Blokada duplikatów
 
 Linki:

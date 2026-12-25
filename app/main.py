@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from .core.config import settings
 from .core.media import AUDIO_EXTS, ARCHIVE_EXTS, ToolError, check_required_tools, youtube_search
 from .core.matching import youtube_video_key
+from .core.navidrome import song_url
 from .worker import apply_manual_metadata, enqueue, start_worker, store
 
 app = FastAPI(title="dodajmuzyke", version="1.0.0")
@@ -83,7 +84,12 @@ async def upload(file: UploadFile = File(...)):
 
 @app.get("/api/jobs")
 async def list_jobs():
-    return {"items": store.list()}
+    return {
+        "items": [
+            {**job, "navidrome_url": song_url(settings.navidrome_url, settings.music_dir, job.get("result_path"))}
+            for job in store.list()
+        ]
+    }
 
 
 @app.get("/api/jobs/{job_id}")
